@@ -75,10 +75,14 @@ namespace QuantLib {
                         Deprecated in version 1.37.
         */
         [[deprecated("Don't use this method; it is for internal use")]]
-        void jacFcn(int m, int n, Real* x, Real* fjac, int*) { jacFcn(m, n, x, fjac); }
+        void jacFcn(int m, int n, Real* x, Real* fjac, int*) {
+            Array xt(n);
+            std::copy(x, x + n, xt.begin());
+            jacFcn(m, xt, fjac);
+        }
       private:
         void fcn(int m, const Array& xt, Real* fvec);
-        void jacFcn(int m, int n, Real* x, Real* fjac);
+        void jacFcn(int m, const Array& xt, Real* fjac);
 
         Problem* currentProblem_;
         Array initCostValues_;

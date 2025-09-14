@@ -88,7 +88,9 @@ namespace QuantLib {
         MINPACK::LmdifCostFunction lmdifJacFunction =
             useCostFunctionsJacobian_
                 ? [this](const auto m, const auto n, const auto x, const auto fjac, const auto iflag) {
-                    this->jacFcn(m, n, x, fjac);
+                    Array xt(n);
+                    std::copy(x, x+n, xt.begin());
+                    this->jacFcn(m, xt, fjac);
                 }
                 : MINPACK::LmdifCostFunction();
         MINPACK::lmdif(m, n, xx.begin(), fvec.get(),
@@ -151,12 +153,11 @@ namespace QuantLib {
         }
     }
 
-    void LevenbergMarquardt::jacFcn(int m, int n, Real* x, Real* fjac) {
-        Array xt(n);
-        std::copy(x, x+n, xt.begin());
+    void LevenbergMarquardt::jacFcn(int m, const Array& xt, Real* fjac) {
         // constraint handling needs some improvement in the future:
         // starting point should not be close to a constraint violation
         if (currentProblem_->constraint().test(xt)) {
+            int n = xt.size();
             Matrix tmp(m,n);
             currentProblem_->costFunction().jacobian(tmp, xt);
             Matrix tmpT = transpose(tmp);

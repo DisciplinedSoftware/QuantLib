@@ -80,7 +80,10 @@ namespace QuantLib {
         // in n variables by the Levenberg-Marquardt algorithm.
         MINPACK::LmdifCostFunction lmdifCostFunction =
             [this](const auto m, const auto n, const auto x, const auto fvec, const auto iflag) {
-                this->fcn(m, n, x, fvec);
+                // Move xt array and copy here
+                Array xt(n);
+                std::copy(x, x+n, xt.begin());
+                this->fcn(m, xt, fvec);
             };
         MINPACK::LmdifCostFunction lmdifJacFunction =
             useCostFunctionsJacobian_
@@ -137,9 +140,7 @@ namespace QuantLib {
         return ecType;
     }
 
-    void LevenbergMarquardt::fcn(int, int n, Real* x, Real* fvec) {
-        Array xt(n);
-        std::copy(x, x+n, xt.begin());
+    void LevenbergMarquardt::fcn(int, const Array& xt, Real* fvec) {
         // constraint handling needs some improvement in the future:
         // starting point should not be close to a constraint violation
         if (currentProblem_->constraint().test(xt)) {

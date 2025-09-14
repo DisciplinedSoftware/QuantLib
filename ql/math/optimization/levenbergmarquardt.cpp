@@ -142,6 +142,12 @@ namespace QuantLib {
         return ecType;
     }
 
+    void LevenbergMarquardt::fcn(int m, int n, Real* x, Real* fvec, int*) {
+        Array xt(n);
+        std::copy(x, x + n, xt.begin());
+        fcn(m, xt, fvec);
+    }
+
     void LevenbergMarquardt::fcn(int, const Array& xt, Real* fvec) {
         // constraint handling needs some improvement in the future:
         // starting point should not be close to a constraint violation
@@ -151,6 +157,12 @@ namespace QuantLib {
         } else {
             std::copy(initCostValues_.begin(), initCostValues_.end(), fvec);
         }
+    }
+
+    void LevenbergMarquardt::jacFcn(int m, int n, Real* x, Real* fjac, int*) {
+        Array xt(n);
+        std::copy(x, x + n, xt.begin());
+        jacFcn(m, xt, fjac);
     }
 
     void LevenbergMarquardt::jacFcn(int m, const Array& xt, Real* fjac) {

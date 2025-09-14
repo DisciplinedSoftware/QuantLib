@@ -65,21 +65,13 @@ namespace QuantLib {
                         Deprecated in version 1.37.
         */
         [[deprecated("Don't use this method; it is for internal use")]]
-        void fcn(int m, int n, Real* x, Real* fvec, int*) {
-            Array xt(n);
-            std::copy(x, x + n, xt.begin());
-            fcn(m, xt, fvec);
-        }
+        void fcn(int m, int n, Real* x, Real* fvec, int*);
 
         /*! \deprecated Don't use this method; it is for internal use.
                         Deprecated in version 1.37.
         */
         [[deprecated("Don't use this method; it is for internal use")]]
-        void jacFcn(int m, int n, Real* x, Real* fjac, int*) {
-            Array xt(n);
-            std::copy(x, x + n, xt.begin());
-            jacFcn(m, xt, fjac);
-        }
+        void jacFcn(int m, int n, Real* x, Real* fjac, int*);
       private:
         void fcn(int m, const Array& xt, Real* fvec);
         void jacFcn(int m, const Array& xt, Real* fjac);
